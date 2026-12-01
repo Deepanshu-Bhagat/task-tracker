@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { PRIORITY_LABELS, TITLE_MAX_LENGTH } from "@/lib/tasks";
+import { cn } from "@/lib/utils";
 import { createTask } from "@/services/task-service";
 
 const EMPTY_FORM = { title: "", description: "", priority: "MEDIUM" };
@@ -96,14 +97,23 @@ export function CreateTaskDialog({ open, onOpenChange, onCreated }) {
               maxLength={TITLE_MAX_LENGTH}
               placeholder="What needs to be done?"
               aria-invalid={Boolean(titleError)}
-              aria-describedby={titleError ? "task-title-error" : undefined}
+              aria-describedby={titleError ? "task-title-error task-title-count" : "task-title-count"}
               autoFocus
             />
-            {titleError && (
-              <p id="task-title-error" className="text-sm text-destructive">
+            <div className="flex items-start justify-between gap-4 text-sm">
+              <p id="task-title-error" className="text-destructive">
                 {titleError}
               </p>
-            )}
+              <p
+                id="task-title-count"
+                className={cn(
+                  "shrink-0 text-xs tabular-nums text-muted-foreground",
+                  form.title.length >= TITLE_MAX_LENGTH && "font-medium text-destructive",
+                )}
+              >
+                {form.title.length}/{TITLE_MAX_LENGTH}
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-2">

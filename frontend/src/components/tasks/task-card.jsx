@@ -16,9 +16,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PRIORITY_LABELS, STATUS_LABELS } from "@/lib/tasks";
-
-const PRIORITY_VARIANTS = { LOW: "secondary", MEDIUM: "outline", HIGH: "destructive" };
+import { PRIORITY_LABELS, PRIORITY_STYLES, STATUS_LABELS, STATUS_STYLES } from "@/lib/tasks";
+import { cn } from "@/lib/utils";
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -48,7 +47,9 @@ export function TaskCard({ task, onStatusChange, onDelete }) {
           <h3 className={task.status === "DONE" ? "font-medium break-words text-muted-foreground line-through" : "font-medium break-words"}>
             {task.title}
           </h3>
-          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{PRIORITY_LABELS[task.priority]} priority</Badge>
+          <Badge variant="outline" className={PRIORITY_STYLES[task.priority]}>
+            {PRIORITY_LABELS[task.priority]} priority
+          </Badge>
         </div>
         {task.description && (
           <p className="text-sm break-words whitespace-pre-line text-muted-foreground">{task.description}</p>
@@ -60,7 +61,7 @@ export function TaskCard({ task, onStatusChange, onDelete }) {
 
       <div className="flex shrink-0 items-center gap-2">
         <Select items={STATUS_LABELS} value={task.status} onValueChange={handleStatusChange} disabled={isUpdating || isDeleting}>
-          <SelectTrigger className="w-36" aria-label={`Status of ${task.title}`}>
+          <SelectTrigger className={cn("w-36 font-medium", STATUS_STYLES[task.status])} aria-label={`Status of ${task.title}`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
