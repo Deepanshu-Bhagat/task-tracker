@@ -14,7 +14,7 @@ docker compose up --build
 ```
 
 - App: http://localhost:3000
-- API: http://localhost:4000/api/health
+- API: http://localhost:4000/api/v1/health
 
 Database migrations run automatically when the backend starts. Data is kept in a Docker volume (`docker compose down -v` deletes it).
 
@@ -61,7 +61,7 @@ npm run dev
 
 ## API
 
-Base URL: `http://localhost:4000/api`
+Base URL: `http://localhost:4000/api/v1`
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -74,8 +74,8 @@ Base URL: `http://localhost:4000/api`
 Every response has the same shape:
 
 ```jsonc
-{ "success": true, "message": "Task created successfully", "data": { ... } }
-{ "success": false, "message": "Title is required", "errors": { "title": ["Title is required"] } }
+{ "success": true, "statusCode": 201, "data": { ... }, "message": "Task created successfully" }
+{ "success": false, "statusCode": 400, "message": "Title is required", "errors": { "title": ["Title is required"] } }
 ```
 
 Status codes: `200`/`201` success, `400` validation error, `404` task or route not found, `500` unexpected error (details are logged, never sent to the client).
@@ -131,10 +131,9 @@ cd backend && npm test
 
 Authentication is out of scope for this assignment. In production, I would add it like this:
 
-- **Authentication:** add a `users` table with passwords hashed using argon2 or bcrypt. On login, create a server-side session (a `sessions` table or Redis) and send only a random session ID to the browser.
+- **Authentication:** add a `users` table with passwords hashed using bcrypt. On login, create a server-side session (a `sessions` table or Redis) and send only a random session ID to the browser.
 - **Secure cookies:** store the session ID in a cookie with `HttpOnly` (not readable by JavaScript), `Secure` (HTTPS only), `SameSite=Lax` and a limited lifetime. Rotate the session ID on login and delete the session on logout.
-- **Protecting the task APIs:** add a `requireAuth` middleware in front of `/api/tasks`. It loads the session, attaches `req.user`, and returns `401` if there is no valid session.
+- **Protecting the task APIs:** add a `authorize` middleware in front of `/api/v1/tasks`. It loads the session, attaches `req.user`, and returns `401` if there is no valid session.
 - **Task ownership:** add a `user_id` foreign key to `tasks`. Every service query filters by `req.user.id`, so users only see and change their own tasks.
 - **Authorization checks:** update and delete use `WHERE id = :id AND user_id = :userId`. A task owned by someone else then looks the same as a missing task (`404`), which avoids revealing that it exists. Roles such as admin would be checked in the same middleware or service layer.
 - **CSRF protection:** cookie-based auth needs CSRF protection for requests that change data. `SameSite=Lax` cookies plus a strict CORS allow-list already block most cross-site requests. For full protection, add a CSRF token (synchronizer or double-submit) checked on `POST`/`PATCH`/`DELETE`.
-- **Also:** rate-limit the login endpoint, and serve everything over HTTPS.

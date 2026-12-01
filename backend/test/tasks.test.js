@@ -19,7 +19,7 @@ before(async () => {
   await migrate(db, { migrationsFolder: "src/db/migrations" });
   server = app.listen(0);
   await once(server, "listening");
-  baseUrl = `http://127.0.0.1:${server.address().port}/api/tasks`;
+  baseUrl = `http://127.0.0.1:${server.address().port}/api/v1/tasks`;
 });
 
 after(async () => {
@@ -38,7 +38,7 @@ function request(path, method, body) {
   });
 }
 
-describe("POST /api/tasks", () => {
+describe("POST /api/v1/tasks", () => {
   test("rejects a missing or too-long title with a 400 validation error", async () => {
     const longTitle = "a".repeat(101);
 
@@ -51,6 +51,7 @@ describe("POST /api/tasks", () => {
 
       assert.equal(response.status, 400);
       assert.equal(payload.success, false);
+      assert.equal(payload.statusCode, 400);
       assert.equal(payload.message, message);
       assert.deepEqual(payload.errors.title, [message]);
     }
@@ -60,7 +61,7 @@ describe("POST /api/tasks", () => {
   });
 });
 
-describe("PATCH /api/tasks/:id", () => {
+describe("PATCH /api/v1/tasks/:id", () => {
   test("updates the status and persists it", async () => {
     const [task] = await db.insert(tasks).values({ title: "Status update test" }).returning();
     createdIds.push(task.id);
@@ -71,6 +72,7 @@ describe("PATCH /api/tasks/:id", () => {
 
     assert.equal(response.status, 200);
     assert.equal(payload.success, true);
+    assert.equal(payload.statusCode, 200);
     assert.equal(payload.data.id, task.id);
     assert.equal(payload.data.status, "DONE");
 

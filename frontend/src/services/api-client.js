@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
 // Calls the backend and returns `data` from its { success, message, data } response.
 // Failed requests throw an Error with the server's message and per-field `errors`.

@@ -14,6 +14,7 @@ export function errorHandler(err, _req, res, _next) {
 
   res.status(statusCode).json({
     success: false,
+    statusCode,
     // Hide internal error details from clients.
     message: statusCode < 500 ? err.message : "Internal server error",
     ...(err.errors && { errors: err.errors }),

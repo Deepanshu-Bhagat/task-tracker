@@ -9,5 +9,5 @@ export async function getHealth(_req, res) {
     throw new ApiError(503, "Database unavailable");
   }
 
-  res.json(new ApiResponse({ status: "ok" }, "Service is healthy"));
+  res.status(200).json(new ApiResponse(200, { status: "ok" }, "Service is healthy"));
 }
